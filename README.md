@@ -3,18 +3,18 @@
 
 This repository contains the MATLAB code for the manuscript: When Information Goes Viral: Linking Disease Transmission and Awareness Dynamics
 
-The single script `awareness\\\_model.m` reproduces every numerical result in the manuscript. It simulates a six-compartment epidemic model in which awareness spreads through the media and from person to person.
+The single script `awareness_model.m` reproduces every numerical result in the manuscript. It simulates a six-compartment epidemic model in which awareness spreads through the media and from person to person.
 
 ## Requirements
 * MATLAB R2018b or later (the script uses `yline`)
 * No additional toolboxes or data files
 
 ## Quick start
-1. Download `awareness\\\_model.m` and keep that file name.
+1. Download `awareness_model.m` and keep that file name.
 2. In MATLAB, make the folder containing the file your current folder.
 3. Run:
 ```matlab
-   awareness\\\_model
+   awareness_model
    ```
 Numerical results are printed in the Command Window, and six figures open.
 * **The script clears your workspace.** It starts with `clear; close all; clc;`, so save any open work first.
@@ -37,15 +37,15 @@ After one full run, you can run a single section by placing the cursor in it and
 The state vector is always ordered as
 
 ```
-x = \\\[I\\\_a; I\\\_u; S\\\_a; S\\\_u; R\\\_a; R\\\_u]
+x = [I_a; I_u; S_a; S_u; R_a; R_u]
 ```
 
 where `I`, `S` and `R` are infected, susceptible and recovered individuals, and the subscripts `a` and `u` mean aware and unaware. Time is in days, and populations are fractions of the initial total population, `N(0) = 1`.
 
-Except for the equilibrium calculations, simulations start with 1% unaware infected and 99% unaware susceptible individuals: `x0 = \\\[0; 0.01; 0; 0.99; 0; 0]`.
+Except for the equilibrium calculations, simulations start with 1% unaware infected and 99% unaware susceptible individuals: `x0 = [0; 0.01; 0; 0.99; 0; 0]`.
 
 ## Parameters
-Baseline values are set in the function `awareness\\\_params`. All rates are per day.
+Baseline values are set in the function `awareness_params`. All rates are per day.
 
 |Code name|Meaning|Baseline|
 |-|-|-|
@@ -61,30 +61,26 @@ Baseline values are set in the function `awareness\\\_params`. All rates are per
 |`eps1`|Disease-induced mortality|0.005|
 
 ### Changing parameters
-
 Pass name–value pairs; all other parameters keep their baseline values:
 
 ```matlab
-p = awareness\\\_params('gamma', 0.10, 'delta', 0.02);
+p = awareness_params('gamma', 0.10, 'delta', 0.02);
 ```
-
 Two points need care:
-
-* **Changing `eps` does not change `mu`.** To keep births and natural deaths balanced, set both: `awareness\\\_params('eps', 0.01, 'mu', 0.01)`.
+* **Changing `eps` does not change `mu`.** To keep births and natural deaths balanced, set both: `awareness_params('eps', 0.01, 'mu', 0.01)`.
 * **Names are not checked.** A misspelled name, such as `'gama'`, gives no error, and the baseline value is used. Names are case-sensitive.
 
 ## Running your own simulation
-
-The functions are local to the script, so they cannot be called from the Command Window or from another file. The simplest approach is to add a new section to `awareness\\\_model.m`, just above the `MATLAB FUNCTIONS` heading:
+The functions are local to the script, so they cannot be called from the Command Window or from another file. The simplest approach is to add a new section to `awareness_model.m`, just above the `MATLAB FUNCTIONS` heading:
 
 ```matlab
 %% My simulation
-p  = awareness\\\_params('gamma', 0.05);
-x0 = \\\[0; 0.01; 0; 0.99; 0; 0];
-\\\[t, X] = rk4(@awareness\\\_rhs, \\\[0 200], x0, 0.1, p);
-o  = awareness\\\_outputs(t, X, p);
+p  = awareness_params('gamma', 0.05);
+x0 = [0; 0.01; 0; 0.99; 0; 0];
+[t, X] = rk4(@awareness_rhs, [0 200], x0, 0.1, p);
+o  = awareness_outputs(t, X, p);
 
-fprintf('Peak %.4f on day %.1f, attack size %.4f\\\\n', o.peak, o.tpeak, o.cuminc);
+fprintf('Peak %.4f on day %.1f, attack size %.4f n', o.peak, o.tpeak, o.cuminc);
 figure; plot(t, o.I); xlabel('t (days)'); ylabel('Total infected');
 ```
 
@@ -93,33 +89,29 @@ This should print `Peak 0.1815 on day 17.4, attack size 0.5985`.
 To use a function in other scripts, copy it into its own file named after the function (for example, `rk4.m`), together with any functions it calls.
 
 ## Main functions
-
 |Function|Purpose|
 |-|-|
-|`awareness\\\_params`|Baseline parameters, with optional changes|
-|`awareness\\\_rhs`|Right-hand side of the model equations|
+|`awareness_params`|Baseline parameters, with optional changes|
+|`awareness_rhs`|Right-hand side of the model equations|
 |`rk4`|Fixed-step, fourth-order Runge–Kutta solver; each row of `X` is one time point|
-|`awareness\\\_dfe`|Susceptible levels at the DFE|
-|`awareness\\\_R0`|Reproduction number at given susceptible levels|
-|`awareness\\\_jacobian`|Analytic Jacobian matrix|
-|`awareness\\\_outputs`|Total infected, population, aware fraction, peak and its time, attack size, deaths|
-|`awareness\\\_endemic`|Endemic equilibria: interior (`Estar`) and aware-only (`Ea`)|
+|`awareness_dfe`|Susceptible levels at the DFE|
+|`awareness_R0`|Reproduction number at given susceptible levels|
+|`awareness_jacobian`|Analytic Jacobian matrix|
+|`awareness_outputs`|Total infected, population, aware fraction, peak and its time, attack size, deaths|
+|`awareness_endemic`|Endemic equilibria: interior (`Estar`) and aware-only (`Ea`)|
 
-The remaining functions (`endemic\\\_\\\*` and `scan\\\_roots`) are helpers for `awareness\\\_endemic`.
+The remaining functions (`endemic_*` and `scan_roots`) are helpers for `awareness_endemic`.
 
 ## Points to keep in mind
-
-* **Disease-free equilibrium:** a nontrivial DFE exists only when `mu = eps`. Otherwise, `awareness\\\_dfe` gives a warning and its result should not be used.
-* **Endemic equilibria:** these require `0 < mu - eps < eps\\\*eps1/(eps + alpha)`. Outside this range, `awareness\\\_endemic` returns empty arrays, and `info.message` gives the reason.
-* **Two reproduction numbers:** `R0(DFE)` is evaluated at the disease-free equilibrium, and `R\\\_init` at the initial state. An outbreak can occur when `R0(DFE) < 1` if `R\\\_init > 1`, as happens at the baseline values.
-* **The case `gamma = 0`:** there are two families of DFEs (see the paper). Section 3 therefore prints `NaN` for `R0(DFE)`, while Section 4 reports the value for the single DFE returned by `awareness\\\_dfe`.
+* **Disease-free equilibrium:** a nontrivial DFE exists only when `mu = eps`. Otherwise, `awareness_dfe` gives a warning and its result should not be used.
+* **Endemic equilibria:** these require `0 < mu - eps < eps*eps1/(eps + alpha)`. Outside this range, `awareness_endemic` returns empty arrays, and `info.message` gives the reason.
+* **Two reproduction numbers:** `R0(DFE)` is evaluated at the disease-free equilibrium, and `R_init` at the initial state. An outbreak can occur when `R0(DFE) < 1` if `R_init > 1`, as happens at the baseline values.
+* **The case `gamma = 0`:** there are two families of DFEs (see the paper). Section 3 therefore prints `NaN` for `R0(DFE)`, while Section 4 reports the value for the single DFE returned by `awareness_dfe`.
 * **Scenario 3 is illustrative:** its demographic rates are deliberately inflated to make the long-term behavior visible.
 * **Step size:** the solver does not adjust its step or estimate its error. If you use much larger rates, repeat the run with half the step size `h` and confirm that the results do not change.
 
 ## Checking your results
-
 A correct run should give these values, up to rounding:
-
 |Section|Quantity|Expected value|
 |-|-|-|
 |1|Observed order of convergence|approaches 4 (last value 3.98)|
